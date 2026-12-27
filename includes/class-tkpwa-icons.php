@@ -128,9 +128,9 @@ class TKPwa_Icons {
 			} else {
 				self::log( 'Could not write ' . $name );
 			}
-			imagedestroy( $canvas );
+			unset( $canvas );
 		}
-		imagedestroy( $source );
+		unset( $source );
 
 		update_option( self::OPTION, $written, false );
 		update_option( self::HASH_OPTION, $hash, false );

@@ -2,20 +2,20 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Takumi PWA 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/takumi-pwa\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-14T15:46:03+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-25T20:16:00+00:00\n"
+"Project-Id-Version: Takumi PWA 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/takumi-pwa\n"
 "X-Domain: takumi-pwa\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: takumi-pwa.php
+#: takumi-pwa.php:3
 #: admin/views/settings.php:47
 #: includes/class-tkpwa-admin.php:37
 #: includes/class-tkpwa-admin.php:38
@@ -23,22 +23,22 @@ msgid "Takumi PWA"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: takumi-pwa.php
+#: takumi-pwa.php:4
 msgid "https://github.com/moriyama-dev/takumi-pwa"
 msgstr ""
 
 #. Description of the plugin
-#: takumi-pwa.php
+#: takumi-pwa.php:5
 msgid "Turn your WordPress site into an installable app with no setup. Manifest, service worker, offline support, install prompt and app-style navigation are generated from your existing site settings."
 msgstr ""
 
 #. Author of the plugin
-#: takumi-pwa.php
+#: takumi-pwa.php:9
 msgid "Yoshiro Moriyama (Takumi Web Services)"
 msgstr ""
 
 #. Author URI of the plugin
-#: takumi-pwa.php
+#: takumi-pwa.php:10
 msgid "https://takumi.ca"
 msgstr ""
 
@@ -180,7 +180,6 @@ msgstr ""
 msgid "Bottom navigation bar"
 msgstr ""
 
-#. translators: %s: where the links come from, e.g. Menu "Main"
 #: admin/views/settings.php:159
 #, php-format
 msgid "App-style tabs at the bottom of the screen, built from %s."
@@ -227,7 +226,6 @@ msgstr ""
 msgid "Offline forms"
 msgstr ""
 
-#. translators: %s: comma-separated plugin names
 #: admin/views/settings.php:187
 #, php-format
 msgid "Messages submitted without a connection are kept and sent once it returns. Works with %s."
@@ -338,22 +336,42 @@ msgid "You are offline. Your message has been saved and will be sent automatical
 msgstr ""
 
 #: includes/class-tkpwa-frontend.php:88
-msgid "Your saved message has been sent."
+msgid "You are offline. Your message has been saved on this device. You can send it from this page when you are back online."
 msgstr ""
 
 #: includes/class-tkpwa-frontend.php:89
-msgid "You are offline. Messages with attachments cannot be saved; please try again when you are back online."
+msgid "Your saved message has been sent."
 msgstr ""
 
 #: includes/class-tkpwa-frontend.php:90
+msgid "You are offline. Messages with attachments cannot be saved; please try again when you are back online."
+msgstr ""
+
+#: includes/class-tkpwa-frontend.php:91
+msgid "A message you wrote while offline has not been sent yet."
+msgstr ""
+
+#: includes/class-tkpwa-frontend.php:92
+msgid "Your saved message is back in the form. Please check it and send it."
+msgstr ""
+
+#: includes/class-tkpwa-frontend.php:93
+msgid "Open the form"
+msgstr ""
+
+#: includes/class-tkpwa-frontend.php:94
+msgid "Delete it"
+msgstr ""
+
+#: includes/class-tkpwa-frontend.php:95
 msgid "Loading"
 msgstr ""
 
-#: includes/class-tkpwa-frontend.php:110
+#: includes/class-tkpwa-frontend.php:115
 msgid "App navigation"
 msgstr ""
 
-#: includes/class-tkpwa-frontend.php:133
+#: includes/class-tkpwa-frontend.php:138
 msgid "Install the app"
 msgstr ""
 
@@ -376,13 +394,11 @@ msgstr ""
 msgid "Form plugins"
 msgstr ""
 
-#. translators: %s: comma-separated plugin names
 #: includes/class-tkpwa-health.php:48
 #, php-format
 msgid "Offline sending is on for %s."
 msgstr ""
 
-#. translators: %s: comma-separated plugin names
 #: includes/class-tkpwa-health.php:50
 #, php-format
 msgid "Found %s. Turn on \"Offline forms\" below to keep messages sent without a connection."
@@ -474,18 +490,18 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: includes/views/offline.php:51
+#: includes/views/offline.php:25
 msgid "You are offline"
 msgstr ""
 
-#: includes/views/offline.php:52
+#: includes/views/offline.php:26
 msgid "This page has not been saved for offline reading. Check your connection and try again."
 msgstr ""
 
-#: includes/views/offline.php:53
+#: includes/views/offline.php:27
 msgid "Try again"
 msgstr ""
 
-#: includes/views/offline.php:55
+#: includes/views/offline.php:29
 msgid "Available offline"
 msgstr ""

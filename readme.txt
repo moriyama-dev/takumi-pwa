@@ -3,9 +3,9 @@ Contributors: yoshiromoriyama
 Donate link: https://takumi.ca
 Tags: pwa, progressive web app, offline, manifest, service worker
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,7 @@ There is nothing to set up. On activation the plugin takes your site title, Site
 
 = Works with your other plugins =
 
-* **Contact Form 7, WPForms and Gravity Forms:** with "Offline forms" on, a message submitted without a connection is kept on the device and sent automatically once the connection returns.
+* **Contact Form 7, WPForms and Gravity Forms:** with "Offline forms" on, a message submitted without a connection is kept on the device and sent automatically once the connection returns. If the form has a captcha, or the site turns the message down, it is put back into the form for the visitor to send.
 * **Polylang and WPML:** each language gets its own manifest, start page and translated app name.
 * **Share to your site:** on Android, the installed app appears in the Share menu. Sharing a link or text from another app starts a new draft post with it.
 * **Conflict warning:** if another PWA or push notification plugin is active, you are told on activation, because a site can run only one service worker.
@@ -100,10 +100,17 @@ Deleting the plugin removes its settings and generated icons. A visitor who alre
 
 == Changelog ==
 
+= 1.0.1 =
+* Fixed: a message written offline was reported as sent, and lost, when the site turned it down, for example as spam because the form has a captcha. It is now kept and put back into the form for the visitor to send.
+* Fixed: deprecation notices on PHP 8.5.
+
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+If you use "Offline forms", update: messages that the site turned down were lost.
 
 = 1.0.0 =
 First release.

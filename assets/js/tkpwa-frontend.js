@@ -357,9 +357,21 @@
 	 * connection returns - on the 'online' event, or on the next page view.
 	 * The form plugins all accept a plain (non-AJAX) POST, which is what is
 	 * replayed. File inputs cannot be stored, so those forms are left alone.
+	 *
+	 * Form plugins answer 200 whether they took the message or turned it
+	 * down, so the page that comes back is read before a message counts as
+	 * sent. A message that was turned down is never dropped: it is put back
+	 * into its form for the visitor to send. Forms with a captcha go straight
+	 * to that step, because a captcha cannot be answered offline and its
+	 * answer cannot be reused later.
 	 * ------------------------------------------------------------------ */
 	if ( cfg.offlineForms && cfg.offlineForms.length ) {
 		var QUEUE_KEY = 'formQueue';
+		var FORMS = cfg.offlineForms.join( ',' );
+		var FORM_IDS = [ '_wpcf7', 'wpforms[id]', 'gform_submit' ];
+		var SENT = '.wpcf7-form[data-status="sent"], .wpforms-confirmation-container, .wpforms-confirmation-container-full, .gform_confirmation_message, .gform_confirmation_wrapper';
+		var CAPTCHA_FIELD = /captcha|turnstile/i;
+		var CAPTCHA_WIDGET = '.cf-turnstile, .wpcf7-turnstile, .g-recaptcha, .h-captcha, [data-sitekey]';
 
 		var readQueue = function () {
 			try {
@@ -373,10 +385,146 @@
 			store.set( QUEUE_KEY, JSON.stringify( queue ) );
 		};
 
+		var removeEntry = function ( time ) {
+			writeQueue( readQueue().filter( function ( entry ) {
+				return entry.time !== time;
+			} ) );
+		};
+
 		var hasFiles = function ( form ) {
 			return Array.prototype.some.call( form.querySelectorAll( 'input[type="file"]' ), function ( input ) {
 				return input.files && input.files.length > 0;
 			} );
+		};
+
+		var hasCaptcha = function ( form ) {
+			return !! form.querySelector( CAPTCHA_WIDGET ) || Array.prototype.some.call( form.elements, function ( el ) {
+				return CAPTCHA_FIELD.test( el.name || '' );
+			} );
+		};
+
+		var fieldValue = function ( entry, name ) {
+			var found = entry.fields.filter( function ( pair ) {
+				return pair[ 0 ] === name;
+			} )[ 0 ];
+			return found ? found[ 1 ] : null;
+		};
+
+		/* The form in a document that an entry was written in. */
+		var formFor = function ( doc, entry ) {
+			return Array.prototype.filter.call( doc.querySelectorAll( FORMS ), function ( form ) {
+				return FORM_IDS.some( function ( name ) {
+					var value = fieldValue( entry, name );
+					return null !== value && Array.prototype.some.call( form.elements, function ( el ) {
+						return el.name === name && el.value === value;
+					} );
+				} );
+			} )[ 0 ] || null;
+		};
+
+		var pageOf = function ( entry ) {
+			return ( entry.page || entry.action ).split( '#' )[ 0 ];
+		};
+
+		/* The site took the message when it says so, or when it answers with
+		 * something other than the same form again, such as a thank-you page. */
+		var wasAccepted = function ( response, html, entry ) {
+			if ( response.redirected && new URL( response.url ).pathname !== new URL( entry.action ).pathname ) {
+				return true;
+			}
+			var doc = new DOMParser().parseFromString( html, 'text/html' );
+			return !! doc.querySelector( SENT ) || ! formFor( doc, entry );
+		};
+
+		var notice = null;
+		var closeNotice = function () {
+			if ( notice ) {
+				notice.remove();
+				notice = null;
+			}
+		};
+
+		var showNotice = function ( entry, restored ) {
+			closeNotice();
+			// The "saved" toast sits in the same place and is out of date now.
+			Array.prototype.forEach.call( document.querySelectorAll( '.tkpwa-toast' ), function ( el ) {
+				el.remove();
+			} );
+			notice = document.createElement( 'div' );
+			notice.className = 'tkpwa-toast tkpwa-toast--form is-visible';
+			notice.setAttribute( 'role', 'status' );
+			var text = document.createElement( 'p' );
+			text.textContent = restored ? t.formRestored : t.formWaiting;
+			notice.appendChild( text );
+			if ( ! restored ) {
+				var link = document.createElement( 'a' );
+				link.href = pageOf( entry );
+				link.textContent = t.formOpen;
+				notice.appendChild( link );
+			}
+			var discard = document.createElement( 'button' );
+			discard.type = 'button';
+			discard.textContent = t.formDiscard;
+			discard.addEventListener( 'click', function () {
+				removeEntry( entry.time );
+				closeNotice();
+			} );
+			notice.appendChild( discard );
+			document.body.appendChild( notice );
+		};
+
+		var isTouched = function ( form ) {
+			return Array.prototype.some.call( form.elements, function ( el ) {
+				if ( 'TEXTAREA' === el.tagName ) {
+					return el.value !== el.defaultValue && ! CAPTCHA_FIELD.test( el.name );
+				}
+				return 'INPUT' === el.tagName && /^(text|email|tel|url|number|date|search)$/.test( el.type ) && el.value !== el.defaultValue;
+			} );
+		};
+
+		var fill = function ( form, entry ) {
+			var values = {};
+			entry.fields.forEach( function ( pair ) {
+				( values[ pair[ 0 ] ] = values[ pair[ 0 ] ] || [] ).push( pair[ 1 ] );
+			} );
+			Array.prototype.forEach.call( form.elements, function ( el ) {
+				if ( ! el.name || CAPTCHA_FIELD.test( el.name ) || /^(hidden|submit|button|image|reset|file|password)$/.test( el.type ) ) {
+					return;
+				}
+				var saved = values[ el.name ] || [];
+				if ( 'checkbox' === el.type || 'radio' === el.type ) {
+					el.checked = -1 !== saved.indexOf( el.value );
+				} else if ( 'select-multiple' === el.type ) {
+					Array.prototype.forEach.call( el.options, function ( option ) {
+						option.selected = -1 !== saved.indexOf( option.value );
+					} );
+				} else if ( saved.length ) {
+					el.value = saved.shift();
+				} else {
+					return;
+				}
+				el.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+				el.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			} );
+			form.setAttribute( 'data-tkpwa-entry', String( entry.time ) );
+		};
+
+		/* Bring the oldest message that needs the visitor to their attention. */
+		var offerWaiting = function () {
+			var entry = readQueue().filter( function ( candidate ) {
+				return candidate.waiting;
+			} )[ 0 ];
+			if ( ! entry || ! navigator.onLine || document.querySelector( '[data-tkpwa-entry]' ) ) {
+				return;
+			}
+			var form = pageOf( entry ) === location.href.split( '#' )[ 0 ] ? formFor( document, entry ) : null;
+			if ( form && isTouched( form ) ) {
+				form = null; // Never write over something being typed.
+			}
+			if ( form ) {
+				fill( form, entry );
+			}
+			showNotice( entry, !! form );
 		};
 
 		var flushing = false;
@@ -384,12 +532,14 @@
 			if ( flushing || ! navigator.onLine ) {
 				return;
 			}
-			var queue = readQueue();
+			var queue = readQueue().filter( function ( entry ) {
+				return ! entry.waiting;
+			} );
 			if ( ! queue.length ) {
+				offerWaiting();
 				return;
 			}
 			flushing = true;
-			var remaining = [];
 			var sent = 0;
 			queue.reduce( function ( chain, entry ) {
 				return chain.then( function () {
@@ -398,32 +548,45 @@
 						body.append( pair[ 0 ], pair[ 1 ] );
 					} );
 					return fetch( entry.action, { method: 'POST', body: body, credentials: 'same-origin' } ).then( function ( response ) {
-						if ( response.ok ) {
-							sent++;
-						} else {
-							remaining.push( entry );
+						if ( response.status >= 500 ) {
+							return; // The server is in trouble; try again later.
 						}
-					} ).catch( function () {
-						remaining.push( entry );
-					} );
+						return response.text().then( function ( html ) {
+							if ( response.ok && wasAccepted( response, html, entry ) ) {
+								sent++;
+								removeEntry( entry.time );
+								return;
+							}
+							writeQueue( readQueue().map( function ( item ) {
+								if ( item.time === entry.time ) {
+									item.waiting = true;
+								}
+								return item;
+							} ) );
+						} );
+					} ).catch( function () {} );
 				} );
 			}, Promise.resolve() ).then( function () {
-				writeQueue( remaining );
 				flushing = false;
 				if ( sent ) {
 					toast( t.formSent );
 				}
+				window.setTimeout( offerWaiting, sent ? 6500 : 0 );
 			} );
 		};
 
 		document.addEventListener( 'submit', function ( event ) {
-			if ( navigator.onLine ) {
+			var form = event.target;
+			if ( ! form.matches( FORMS ) ) {
 				return;
 			}
-			var form = event.target;
-			if ( ! cfg.offlineForms.some( function ( selector ) {
-				return form.matches( selector );
-			} ) ) {
+			if ( navigator.onLine ) {
+				// Contact Form 7 reports the outcome below. The others leave
+				// the page or keep the text in the form when they refuse it.
+				if ( form.hasAttribute( 'data-tkpwa-entry' ) && ! form.matches( '.wpcf7-form' ) ) {
+					removeEntry( Number( form.getAttribute( 'data-tkpwa-entry' ) ) );
+					closeNotice();
+				}
 				return;
 			}
 			event.preventDefault();
@@ -440,16 +603,33 @@
 					fields.push( [ name, value ] );
 				}
 			} );
+			var needsVisitor = hasCaptcha( form );
+			if ( form.hasAttribute( 'data-tkpwa-entry' ) ) {
+				removeEntry( Number( form.getAttribute( 'data-tkpwa-entry' ) ) );
+				form.removeAttribute( 'data-tkpwa-entry' );
+				closeNotice();
+			}
 			var queue = readQueue();
 			queue.push( {
 				action: form.getAttribute( 'action' ) ? new URL( form.getAttribute( 'action' ), location.href ).href : location.href,
+				page: location.href,
 				fields: fields,
-				time: Date.now()
+				time: Date.now(),
+				waiting: needsVisitor
 			} );
 			writeQueue( queue );
 			form.reset();
-			toast( t.formQueued );
+			toast( needsVisitor ? t.formSaved : t.formQueued );
 		}, true );
+
+		document.addEventListener( 'wpcf7mailsent', function ( event ) {
+			var form = event.target.matches( FORMS ) ? event.target : event.target.querySelector( FORMS );
+			if ( form && form.hasAttribute( 'data-tkpwa-entry' ) ) {
+				removeEntry( Number( form.getAttribute( 'data-tkpwa-entry' ) ) );
+				form.removeAttribute( 'data-tkpwa-entry' );
+				closeNotice();
+			}
+		} );
 
 		window.addEventListener( 'online', flush );
 		window.addEventListener( 'load', flush );

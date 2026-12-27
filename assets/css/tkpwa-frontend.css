@@ -331,6 +331,39 @@ html.tkpwa-standalone body:has(.tkpwa-bottom-nav) .tkpwa-toast {
 	transform: none;
 }
 
+.tkpwa-toast--form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 16px;
+}
+
+.tkpwa-toast--form p {
+	flex: 1 1 100%;
+	margin: 0;
+	color: inherit;
+}
+
+.tkpwa-toast--form a,
+.tkpwa-toast--form button {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.tkpwa-toast--form button {
+	margin-left: auto;
+	font-weight: 400;
+}
+
 /* ---------- Install button shortcode ---------- */
 
 .tkpwa-install-button[hidden] {

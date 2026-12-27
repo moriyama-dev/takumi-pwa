@@ -85,8 +85,13 @@ class TKPwa_Frontend {
 					'pullToRefresh'    => __( 'Pull to refresh', 'takumi-pwa' ),
 					'releaseToRefresh' => __( 'Release to refresh', 'takumi-pwa' ),
 					'formQueued'       => __( 'You are offline. Your message has been saved and will be sent automatically when you are back online.', 'takumi-pwa' ),
+					'formSaved'        => __( 'You are offline. Your message has been saved on this device. You can send it from this page when you are back online.', 'takumi-pwa' ),
 					'formSent'         => __( 'Your saved message has been sent.', 'takumi-pwa' ),
 					'formHasFiles'     => __( 'You are offline. Messages with attachments cannot be saved; please try again when you are back online.', 'takumi-pwa' ),
+					'formWaiting'      => __( 'A message you wrote while offline has not been sent yet.', 'takumi-pwa' ),
+					'formRestored'     => __( 'Your saved message is back in the form. Please check it and send it.', 'takumi-pwa' ),
+					'formOpen'         => __( 'Open the form', 'takumi-pwa' ),
+					'formDiscard'      => __( 'Delete it', 'takumi-pwa' ),
 					'loading'          => __( 'Loading', 'takumi-pwa' ),
 				),
 			)
